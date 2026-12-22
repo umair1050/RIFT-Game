@@ -6,7 +6,8 @@
 <script>
 const SAVE_KEY='rift_save_v04';
 const player=document.getElementById('player'),status=document.getElementById('status'),portal=document.getElementById('portal'),hint=document.getElementById('hint'),overlay=document.getElementById('overlay'),hazard=document.getElementById('hazard'),action=document.getElementById('action');
-const layouts=[[[22,55],[80,58],[48,84]],[[20,62],[80,58],[52,84]],[[25,46],[76,66],[48,84]],[[18,48],[78,52],[51,84]]],hazardSpots=[[66,42],[40,51],[67,45],[39,42]],MOVE_STEP=2.5,PICKUP_RADIUS=5.5,HAZARD_RADIUS=7.5;\nconst TOTAL_REALMS=4;
+const layouts=[[[22,55],[80,58],[48,84]],[[20,62],[80,58],[52,84]],[[25,46],[76,66],[48,84]],[[18,48],[78,52],[51,84]]],hazardSpots=[[66,42],[40,51],[67,45],[39,42]],MOVE_STEP=2.5,PICKUP_RADIUS=5.5,HAZARD_RADIUS=7.5;
+const TOTAL_REALMS=4;
 let save={realm:1,x:48,y:73,got:[false,false,false],lives:3,completed:0};
 let started=false,complete=false;
 function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);if(s&&Number.isInteger(s.realm)&&s.realm>=1&&s.realm<=TOTAL_REALMS&&Array.isArray(s.got)&&s.got.length===3)save={...save,...s}}}catch(e){}}
