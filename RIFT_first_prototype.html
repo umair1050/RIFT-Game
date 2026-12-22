@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RIFT — First Prototype</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070b18;color:#eaf3ff;font-family:system-ui,Arial;overflow:hidden}
+#game{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 35%,#17294b 0,#0a1228 48%,#060914 100%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;gap:10px}
+.logo{font-weight:900;letter-spacing:5px;font-size:21px;color:#b9dfff;text-shadow:0 0 16px #54bfff}
+#status{font-size:13px;color:#c5d7f5;background:#101b32;border:1px solid #29456b;border-radius:20px;padding:7px 12px}
+#scene{position:relative;flex:1;overflow:hidden;display:grid;place-items:center}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#a9d8ff 1px,transparent 1.5px);background-size:47px 53px;opacity:.23}
+.island{position:relative;width:min(88vw,520px);height:min(65vh,510px);max-height:580px}
+.land{position:absolute;left:5%;right:5%;top:17%;bottom:9%;background:linear-gradient(145deg,#34577a,#172b4c 55%,#101b35);border:2px solid #5d8db6;clip-path:polygon(50% 0,91% 18%,100% 57%,77% 91%,37% 100%,0 72%,9% 28%);filter:drop-shadow(0 15px 25px #000)}
+.land:after{content:"";position:absolute;inset:9%;border:1px solid #77b8df55;clip-path:polygon(50% 0,91% 18%,100% 57%,77% 91%,37% 100%,0 72%,9% 28%)}
+.path{position:absolute;left:22%;top:48%;width:57%;height:19%;border-top:5px solid #83c6e9;transform:rotate(-13deg);opacity:.45;border-radius:50%}
+.portal{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:76px;height:105px;border:5px solid #426caa;border-radius:50% 50% 12px 12px;box-shadow:0 0 16px #4d9bff, inset 0 0 20px #5d9fff;background:#162a53aa}
+.portal.active{border-color:#9fffe5;box-shadow:0 0 28px #65ffe0,inset 0 0 24px #65ffe0}
+.crystal{position:absolute;width:25px;height:31px;background:linear-gradient(135deg,#e7ffff,#51d9ff 55%,#2569c7);clip-path:polygon(50% 0,100% 35%,75% 100%,25% 100%,0 35%);filter:drop-shadow(0 0 9px #5ce7ff);animation:float 1.8s ease-in-out infinite alternate}
+.c1{left:24%;top:54%}.c2{right:22%;top:62%;animation-delay:.5s}.c3{left:48%;bottom:17%;animation-delay:1s}
+.crystal.got{opacity:.12;filter:grayscale(1)}
+.player{position:absolute;left:48%;top:70%;width:28px;height:38px;transform:translate(-50%,-50%);border-radius:45% 45% 35% 35%;background:linear-gradient(#ffe1b5 0 30%,#56a8e8 31%);border:2px solid #d9efff;box-shadow:0 0 12px #8ad6ff;z-index:3}
+.player:after{content:"";position:absolute;width:5px;height:5px;background:#14233d;border-radius:50%;left:6px;top:8px;box-shadow:9px 0 #14233d}
+#hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#b7cce9;font-size:13px;text-shadow:0 2px 4px #000}
+footer{padding:10px 16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#080e1d}
+#pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px}
+button{border:1px solid #41658e;background:#142746;color:#e8f6ff;border-radius:10px;font-weight:700}
+#pad button{font-size:18px}#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#action{padding:13px 17px;background:#1d4964;border-color:#69caff;min-width:130px}
+#start{position:absolute;inset:0;background:#050a17dd;display:grid;place-items:center;z-index:5;padding:25px;text-align:center}
+.panel{max-width:360px;background:#101d35;border:1px solid #426b99;border-radius:20px;padding:25px;box-shadow:0 0 35px #2464a455}
+.panel h1{letter-spacing:7px;font-size:34px;margin:0 0 8px}.panel p{color:#bfd0e8;line-height:1.5}
+#play{padding:13px 28px;background:#256b91;border:1px solid #8cdbff;border-radius:12px;font-size:16px}
+@keyframes float{to{transform:translateY(-9px) rotate(5deg)}}
+@media(min-width:700px){footer{justify-content:center;gap:90px}}
+</style>
+</head>
+<body>
+<div id="game">
+<header><div class="logo">RIFT</div><div id="status">CRYSTALS 0 / 3</div></header>
+<div id="scene"><div class="stars"></div><div class="island">
+<div class="land"></div><div class="path"></div><div class="portal" id="portal"></div>
+<div class="crystal c1" id="c0"></div><div class="crystal c2" id="c1"></div><div class="crystal c3" id="c2"></div>
+<div class="player" id="player"></div></div><div id="hint">Explore the island and collect all 3 energy crystals.</div>
+<div id="start"><div class="panel"><h1>RIFT</h1><b>THE LOST ISLAND</b><p>Move your explorer, discover the three energy crystals, then activate the ancient portal.</p><button id="play">ENTER THE RIFT</button></div></div>
+</div>
+<footer><div id="pad"><button id="up" data-m="0,-1">↑</button><button id="left" data-m="-1,0">←</button><button id="down" data-m="0,1">↓</button><button id="right" data-m="1,0">→</button></div><button id="action">ACTIVATE PORTAL</button></footer>
+</div>
+<script>
+const player=document.getElementById('player'), scene=document.getElementById('scene'), status=document.getElementById('status'), portal=document.getElementById('portal'), hint=document.getElementById('hint');
+let x=48,y=70,got=[false,false,false],started=false;
+const spots=[{x:24,y:54},{x:78,y:62},{x:48,y:83}];
+function draw(){player.style.left=x+'%';player.style.top=y+'%';}
+function move(dx,dy){if(!started)return;x=Math.max(12,Math.min(88,x+dx*4));y=Math.max(25,Math.min(88,y+dy*4));draw();spots.forEach((p,i)=>{if(!got[i]&&Math.hypot(x-p.x,y-p.y)<9){got[i]=true;document.getElementById('c'+i).classList.add('got');status.textContent='CRYSTALS '+got.filter(Boolean).length+' / 3';hint.textContent='Energy crystal discovered!';}});}
+document.querySelectorAll('[data-m]').forEach(b=>{let [dx,dy]=b.dataset.m.split(',').map(Number);b.addEventListener('click',()=>move(dx,dy));});
+document.getElementById('action').onclick=()=>{if(got.every(Boolean)){portal.classList.add('active');hint.textContent='PORTAL ACTIVATED. The next realm awaits!';document.getElementById('action').textContent='REALM UNLOCKED';}else hint.textContent='Find all three crystals before activating the portal.';};
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';hint.textContent='Use the arrow controls to explore.';};
+draw();
+</script>
+</body>
+</html>
