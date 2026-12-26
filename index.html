@@ -29,7 +29,7 @@ canvas{width:100%;height:100%;display:block}
 <div id="stage"><canvas id="game"></canvas><div id="hud"><div class="pill" id="realm">BLUE HOLLOW</div><div class="pill" id="score">SCORE 0</div></div><div id="toast">Explore the island. Find crystals and awaken the Rift Rune.</div></div>
 <div id="bottom"><div class="pad"><button class="up" data-move="0,-1">↑</button><button class="left" data-move="-1,0">←</button><button class="down" data-move="0,1">↓</button><button class="right" data-move="1,0">→</button></div><button class="primary" id="portal">CHECK PORTAL</button></div>
 </div>
-<div id="overlay"><div class="modal"><h1>RIFT</h1><h2>THE LOST REALMS</h2><p>A mysterious energy has fractured the islands. Explore four realms, collect ancient crystals, avoid the moving Rift Core and awaken each portal.</p><div class="actions"><button class="primary" id="continue">CONTINUE JOURNEY</button><button id="new">NEW JOURNEY</button><button id="help">HOW TO PLAY</button></div><p class="small">Progress saves on this device and browser.</p></div></div>
+<div id="overlay"><div class="modal"><h1>RIFT</h1><h2>THE LOST REALMS</h2><p>A mysterious energy has fractured the islands. Explore four realms, collect ancient crystals, avoid the moving Rift Core and the roaming Void Wisp, then awaken each portal.</p><div class="actions"><button class="primary" id="continue">CONTINUE JOURNEY</button><button id="new">NEW JOURNEY</button><button id="help">HOW TO PLAY</button></div><p class="small">Progress saves on this device and browser.</p></div></div>
 <script>
 (()=>{
 const c=document.getElementById('game'),g=c.getContext('2d');
@@ -39,7 +39,7 @@ const crystals=[[[-.48,-.1],[.48,-.22],[.02,.48]],[[-.42,.28],[.42,-.26],[.04,.4
 const runes=[[-.02,-.48],[.48,.38],[-.46,0],[0,-.48]];
 let s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0};
 try{s={...s,...JSON.parse(localStorage.getItem('rift_redesign_v13')||'{}')}}catch(e){}
-let tick=0,invuln=0;
+let tick=0,invuln=0,bursts=[];
 function save(){try{localStorage.setItem('rift_redesign_v13',JSON.stringify(s))}catch(e){}}
 function msg(t){document.getElementById('toast').textContent=t}
 function size(){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);g.setTransform(d,0,0,d,0,0);draw()}
@@ -57,15 +57,24 @@ crystals[s.realm].forEach((v,i)=>{if(s.got[i])return;let q=pos(...v);g.save();g.
 if(!s.rune){let q=pos(...runes[s.realm]);g.save();g.translate(q.x,q.y);g.rotate(Math.PI/4);g.strokeStyle='#ffe18b';g.lineWidth=3;g.shadowColor='#ffbd55';g.shadowBlur=20;g.strokeRect(-12,-12,24,24);g.restore()}
 let hx=.12+Math.sin(tick*.045)*.20,hy=-.12+Math.cos(tick*.035)*.12,hz=pos(hx,hy);
 g.save();g.translate(hz.x,hz.y);let hg=g.createRadialGradient(0,0,2,0,0,29);hg.addColorStop(0,'#fff3a0');hg.addColorStop(.38,'#ff9b48');hg.addColorStop(1,'#b52e50');g.fillStyle=hg;g.shadowColor='#ff784c';g.shadowBlur=25;g.beginPath();g.arc(0,0,24,0,Math.PI*2);g.fill();g.restore();
+// Roaming Void Wisp: a second moving hazard with its own patrol path.
+let wx=-.34+Math.sin(tick*.027)*.38, wy=.34+Math.cos(tick*.031)*.16, wz=pos(wx,wy);
+g.save();g.translate(wz.x,wz.y);g.shadowColor='#bd8cff';g.shadowBlur=24;
+g.fillStyle='#9b68ff';g.strokeStyle='#eadcff';g.lineWidth=2;
+g.beginPath();g.arc(0,0,13+Math.sin(tick*.12)*2,0,Math.PI*2);g.fill();g.stroke();
+g.fillStyle='#fff';g.beginPath();g.arc(-4,-2,2,0,Math.PI*2);g.arc(4,-2,2,0,Math.PI*2);g.fill();g.restore();
+// Crystal pickup particles.
+bursts=bursts.filter(b=>b.life>0);bursts.forEach(b=>{b.life--;g.globalAlpha=b.life/22;g.fillStyle='#a8f7ff';g.beginPath();g.arc(b.x+b.dx*(22-b.life),b.y+b.dy*(22-b.life),2.5,0,Math.PI*2);g.fill()});g.globalAlpha=1;
 let pl=pos(s.x,s.y);g.save();g.translate(pl.x,pl.y);if(invuln>0&&Math.floor(tick/4)%2===0)g.globalAlpha=.35;g.shadowColor='#65dfff';g.shadowBlur=22;g.fillStyle='#58b9ef';g.strokeStyle='#d7f7ff';g.lineWidth=2.5;g.beginPath();g.roundRect(-15,-19,30,38,13);g.fill();g.stroke();g.fillStyle='#ffe1b4';g.beginPath();g.ellipse(0,-18,9,5,0,0,Math.PI*2);g.fill();g.fillStyle='#08233c';g.beginPath();g.arc(-5,-7,2.4,0,Math.PI*2);g.arc(5,-7,2.4,0,Math.PI*2);g.fill();g.restore();
 document.getElementById('status').textContent=`EXPLORER · REALM ${s.realm+1} · ${s.got.filter(Boolean).length}/3 · ♥ ${s.lives}`;document.getElementById('realm').textContent=names[s.realm];document.getElementById('score').textContent='SCORE '+s.score;
 }
 function move(dx,dy){
 s.x=Math.max(-.68,Math.min(.68,s.x+dx*.105));s.y=Math.max(-.62,Math.min(.62,s.y+dy*.105));
-crystals[s.realm].forEach((v,i)=>{if(!s.got[i]&&Math.hypot(s.x-v[0],s.y-v[1])<.16){s.got[i]=true;s.score+=100;msg('Crystal collected! +100 points.')}});
+crystals[s.realm].forEach((v,i)=>{if(!s.got[i]&&Math.hypot(s.x-v[0],s.y-v[1])<.16){s.got[i]=true;s.score+=100;let q=pos(...v);for(let k=0;k<12;k++){let a=k*Math.PI/6;bursts.push({x:q.x,y:q.y,dx:Math.cos(a)*1.8,dy:Math.sin(a)*1.8,life:22})}msg('Crystal collected! +100 points.')}});
 let r=runes[s.realm];if(!s.rune&&s.got.every(Boolean)&&Math.hypot(s.x-r[0],s.y-r[1])<.18){s.rune=true;s.score+=200;msg('Rift Rune awakened! Portal unlocked.')}
 let hx=.12+Math.sin(tick*.045)*.20,hy=-.12+Math.cos(tick*.035)*.12;
-if(invuln<=0&&Math.hypot(s.x-hx,s.y-hy)<.13){s.lives--;invuln=24;msg('The moving Rift Core hit you! One life lost.');if(s.lives<=0){s.lives=3;s.got=[false,false,false];s.rune=false;s.x=0;s.y=0;msg('Realm reset. Watch the Core movement!')}}
+let wx=-.34+Math.sin(tick*.027)*.38,wy=.34+Math.cos(tick*.031)*.16;
+if(invuln<=0&&(Math.hypot(s.x-hx,s.y-hy)<.13||Math.hypot(s.x-wx,s.y-wy)<.12)){s.lives--;invuln=30;msg('A Rift hazard hit you! One life lost.');if(s.lives<=0){s.lives=3;s.got=[false,false,false];s.rune=false;s.x=0;s.y=0;msg('Realm reset. Avoid both the Core and Void Wisp!')}}
 save();draw();
 }
 function portal(){if(s.got.every(Boolean)&&s.rune){s.done=Math.max(s.done,s.realm+1);if(s.realm===3){msg('All four realms restored! The RIFT is stable.');s.realm=0}else{s.realm++;msg('Portal opened. Welcome to '+names[s.realm]+'.')}s.x=0;s.y=0;s.got=[false,false,false];s.rune=false;s.lives=3;save();draw()}else msg('Collect all 3 crystals and awaken the Rune first.')}
@@ -74,7 +83,7 @@ document.getElementById('portal').onclick=portal;
 const overlay=document.getElementById('overlay');function hide(){overlay.style.display='none';draw()}
 document.getElementById('continue').onclick=hide;document.getElementById('menu').onclick=()=>overlay.style.display='flex';
 document.getElementById('new').onclick=()=>{if(confirm('Start a new journey and reset saved progress?')){s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0};save();hide();msg('A new journey begins.')}};
-document.getElementById('help').onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, avoid the moving Rift Core, then touch the golden Rune. Check Portal to enter the next realm.');
+document.getElementById('help').onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, avoid the moving Rift Core and purple Void Wisp, then touch the golden Rune. Check Portal to enter the next realm.');
 let keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{if(keys[e.key]&&overlay.style.display==='none'){e.preventDefault();move(...keys[e.key])}});
 function animate(){tick++;if(invuln>0)invuln--;draw();requestAnimationFrame(animate)}
