@@ -1,22 +1,84 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>RIFT | The Lost Realms</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RIFT | The Lost Realms</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#17385b,#071329 65%,#030816);color:#eaf8ff;font-family:system-ui,Arial}#app{max-width:760px;margin:auto;padding:12px;min-height:100dvh;display:flex;flex-direction:column;gap:10px}header{display:flex;align-items:center;justify-content:space-between;gap:8px}.logo{font-size:26px;font-weight:900;letter-spacing:.28em;text-shadow:0 0 20px #58dfff}.pill{border:1px solid #8bdfff55;background:#0b1b34;border-radius:20px;padding:8px 11px;font-size:12px}button{background:linear-gradient(145deg,#18395e,#102541);color:#eafaff;border:1px solid #8bdfff66;border-radius:14px;padding:12px;font-weight:800;font-size:14px}button:active{transform:scale(.97)}.primary{background:linear-gradient(135deg,#2b9fca,#17658f);border-color:#80eaff}#stage{position:relative;flex:1;min-height:440px;max-height:680px;border:1px solid #8bdfff33;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at center,#173a5a,#09162e 75%);box-shadow:0 18px 55px #0009}canvas{width:100%;height:100%;display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}#toast{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;padding:10px;background:#08172de8;border:1px solid #8bdfff33;border-radius:13px;font-size:13px}#bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:5px}.pad button{padding:0;font-size:20px}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}#portal{min-width:145px;min-height:54px}#overlay{position:fixed;inset:0;background:#020817d9;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}.modal{width:min(550px,100%);background:linear-gradient(150deg,#142b4b,#09172f);border:1px solid #8bdfff66;border-radius:24px;padding:25px;text-align:center;box-shadow:0 20px 80px #000b}.modal h1{font-size:38px;letter-spacing:.25em;margin:0;text-shadow:0 0 22px #4acfff}.modal h2{font-size:16px;color:#9edcf4;margin:5px 0 16px}.modal p{color:#b9d0e5;line-height:1.55}.actions{display:grid;gap:9px;margin-top:18px}.small{font-size:11px;color:#7898b8}
-</style></head><body><div id="app">
-<header><div class="logo">RIFT</div><div class="pill" id="status">EXPLORER · REALM 1 · 0/3</div><button id="menu">MENU</button></header>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050d1d;color:#eaf8ff;font-family:system-ui,Arial;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 15%,#17385b 0,#071329 58%,#030816 100%)}
+#app{max-width:760px;margin:auto;padding:10px 12px 16px;min-height:100dvh;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}.logo{font-size:27px;font-weight:950;letter-spacing:.28em;text-shadow:0 0 20px #58dfff}
+.pill{border:1px solid #8bdfff55;background:#0b1b34;border-radius:22px;padding:9px 12px;font-size:12px;white-space:nowrap}
+button{background:linear-gradient(145deg,#18395e,#102541);color:#eafaff;border:1px solid #8bdfff77;border-radius:14px;padding:13px;font-weight:850;font-size:14px;touch-action:manipulation}
+button:active{transform:scale(.96);filter:brightness(1.2)}.primary{background:linear-gradient(135deg,#2b9fca,#17658f);border-color:#80eaff}
+#stage{position:relative;height:min(66dvh,680px);min-height:390px;border:1px solid #8bdfff44;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#173a5a,#09162e 78%);box-shadow:0 18px 55px #0009}
+canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+#toast{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;padding:10px;background:#08172de8;border:1px solid #8bdfff44;border-radius:13px;font-size:13px}
+#bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,48px);gap:5px}.pad button{padding:0;font-size:21px}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}#portal{min-width:150px;min-height:58px}
+#overlay{position:fixed;inset:0;background:#020817e8;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal{width:min(550px,100%);background:linear-gradient(150deg,#142b4b,#09172f);border:1px solid #8bdfff77;border-radius:24px;padding:25px;text-align:center;box-shadow:0 20px 80px #000b}
+.modal h1{font-size:38px;letter-spacing:.25em;margin:0;text-shadow:0 0 22px #4acfff}.modal h2{font-size:16px;color:#9edcf4;margin:5px 0 16px}.modal p{color:#b9d0e5;line-height:1.55}.actions{display:grid;gap:9px;margin-top:18px}.small{font-size:11px;color:#7898b8}
+@media(max-height:700px){#stage{height:58dvh;min-height:350px}.pad{grid-template-columns:repeat(3,49px);grid-template-rows:repeat(2,43px)}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="logo">RIFT</div><div class="pill" id="status">EXPLORER · REALM 1 · 0/3 · ♥ 3</div><button id="menu">MENU</button></header>
 <div id="stage"><canvas id="game"></canvas><div id="hud"><div class="pill" id="realm">BLUE HOLLOW</div><div class="pill" id="score">SCORE 0</div></div><div id="toast">Explore the island. Find crystals and awaken the Rift Rune.</div></div>
-<div id="bottom"><div class="pad"><button class="up" data-move="0,-1">↑</button><button class="left" data-move="-1,0">←</button><button class="down" data-move="0,1">↓</button><button class="right" data-move="1,0">→</button></div><button class="primary" id="portal">CHECK PORTAL</button></div></div>
-<div id="overlay"><div class="modal"><h1>RIFT</h1><h2>THE LOST REALMS</h2><p>A mysterious energy has fractured the islands. Explore four realms, collect ancient crystals, solve the Rune challenge and restore the portals.</p><div class="actions"><button class="primary" id="continue">CONTINUE JOURNEY</button><button id="new">NEW JOURNEY</button><button id="help">HOW TO PLAY</button></div><p class="small">Progress saves on this device and browser.</p></div></div>
+<div id="bottom"><div class="pad"><button class="up" data-move="0,-1">↑</button><button class="left" data-move="-1,0">←</button><button class="down" data-move="0,1">↓</button><button class="right" data-move="1,0">→</button></div><button class="primary" id="portal">CHECK PORTAL</button></div>
+</div>
+<div id="overlay"><div class="modal"><h1>RIFT</h1><h2>THE LOST REALMS</h2><p>A mysterious energy has fractured the islands. Explore four realms, collect ancient crystals, avoid the moving Rift Core and awaken each portal.</p><div class="actions"><button class="primary" id="continue">CONTINUE JOURNEY</button><button id="new">NEW JOURNEY</button><button id="help">HOW TO PLAY</button></div><p class="small">Progress saves on this device and browser.</p></div></div>
 <script>
-(()=>{const c=document.getElementById('game'),g=c.getContext('2d');const names=['BLUE HOLLOW','EMERALD WILD','SHADOW VEIL','EMBER CROWN'],colors=[['#153b62','#245f85','#6eeaff'],['#123d39','#23745d','#73ffd1'],['#29244f','#51417c','#c2a0ff'],['#4a2c24','#89502d','#ffc078']],crystals=[[[-.48,-.1],[.48,-.22],[.02,.48]],[[-.42,.28],[.42,-.26],[.04,.48]],[[-.42,-.28],[.45,.18],[.02,.48]],[[-.48,-.12],[.44,-.2],[.05,.48]]],runes=[[-.02,-.48],[.48,.38],[-.46,0],[0,-.48]];
-let s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0};try{s={...s,...JSON.parse(localStorage.getItem('rift_redesign_v13')||'{}')}}catch(e){};function save(){try{localStorage.setItem('rift_redesign_v13',JSON.stringify(s))}catch(e){}}function msg(t){document.getElementById('toast').textContent=t}
-function size(){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;g.setTransform(d,0,0,d,0,0);draw()}function draw(){let w=c.clientWidth,h=c.clientHeight,cx=w/2,cy=h*.51,rx=Math.min(w*.39,190),ry=Math.min(h*.34,245),p=colors[s.realm];g.clearRect(0,0,w,h);for(let i=0;i<90;i++){let x=(i*97%997)/997*w,y=(i*173%991)/991*h;g.fillStyle='#c8edff33';g.beginPath();g.arc(x,y,i%3+.5,0,7);g.fill()}
-g.save();g.translate(cx,cy);g.rotate(-.12);g.beginPath();for(let i=0;i<9;i++){let a=-Math.PI/2+i*Math.PI*2/9,r=1+(i%3)*.035,x=Math.cos(a)*rx*r,y=Math.sin(a)*ry*r;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();let gr=g.createRadialGradient(0,-ry*.4,5,0,0,rx*1.5);gr.addColorStop(0,p[1]);gr.addColorStop(1,p[0]);g.fillStyle=gr;g.shadowColor=p[2];g.shadowBlur=25;g.fill();g.shadowBlur=0;g.strokeStyle=p[2]+'66';g.lineWidth=2;g.stroke();g.clip();for(let i=0;i<7;i++){g.strokeStyle='#ffffff0b';g.beginPath();g.moveTo(-rx+i*rx/3,-ry);g.lineTo(-rx+i*rx/2,ry);g.stroke()}g.restore();
-const xy=(a,b)=>({x:cx+a*rx,y:cy+b*ry});crystals[s.realm].forEach((v,i)=>{if(s.got[i])return;let q=xy(...v);g.save();g.translate(q.x,q.y);g.shadowColor=p[2];g.shadowBlur=18;g.fillStyle='#8defff';g.beginPath();g.moveTo(0,-19);g.lineTo(14,-4);g.lineTo(9,18);g.lineTo(-9,18);g.lineTo(-14,-4);g.closePath();g.fill();g.restore()});
-if(!s.rune){let q=xy(...runes[s.realm]);g.save();g.translate(q.x,q.y);g.rotate(Math.PI/4);g.strokeStyle='#ffe18b';g.lineWidth=3;g.shadowColor='#ffbd55';g.shadowBlur=18;g.strokeRect(-11,-11,22,22);g.restore()}
-let hz=xy(.12,-.12);g.save();g.translate(hz.x,hz.y);let hg=g.createRadialGradient(0,0,2,0,0,25);hg.addColorStop(0,'#fff3a0');hg.addColorStop(.4,'#ff9b48');hg.addColorStop(1,'#b52e50');g.fillStyle=hg;g.shadowColor='#ff784c';g.shadowBlur=22;g.beginPath();g.arc(0,0,23,0,7);g.fill();g.restore();
-let pl=xy(s.x,s.y);g.save();g.translate(pl.x,pl.y);g.shadowColor='#65dfff';g.shadowBlur=20;g.fillStyle='#58b9ef';g.strokeStyle='#d7f7ff';g.lineWidth=2.5;g.beginPath();g.roundRect(-14,-18,28,36,12);g.fill();g.stroke();g.fillStyle='#ffe1b4';g.beginPath();g.ellipse(0,-17,9,5,0,0,7);g.fill();g.fillStyle='#08233c';g.beginPath();g.arc(-5,-7,2.3,0,7);g.arc(5,-7,2.3,0,7);g.fill();g.restore();document.getElementById('status').textContent=`EXPLORER · REALM ${s.realm+1} · ${s.got.filter(Boolean).length}/3 · ♥ ${s.lives}`;document.getElementById('realm').textContent=names[s.realm];document.getElementById('score').textContent='SCORE '+s.score}
-function move(dx,dy){s.x=Math.max(-.68,Math.min(.68,s.x+dx*.12));s.y=Math.max(-.62,Math.min(.62,s.y+dy*.12));crystals[s.realm].forEach((v,i)=>{if(!s.got[i]&&Math.hypot(s.x-v[0],s.y-v[1])<.16){s.got[i]=true;s.score+=100;msg('Crystal collected! +100 points.')}});let r=runes[s.realm];if(!s.rune&&s.got.every(Boolean)&&Math.hypot(s.x-r[0],s.y-r[1])<.18){s.rune=true;s.score+=200;msg('Rift Rune awakened! Portal unlocked.')}if(Math.hypot(s.x-.12,s.y+.12)<.13){s.x=0;s.y=0;s.lives--;msg('Rift Core hit! Lost one life.');if(s.lives<=0){s.lives=3;s.got=[false,false,false];s.rune=false;msg('Realm reset. Try again!')}}save();draw()}
+(()=>{
+const c=document.getElementById('game'),g=c.getContext('2d');
+const names=['BLUE HOLLOW','EMERALD WILD','SHADOW VEIL','EMBER CROWN'];
+const colors=[['#153b62','#245f85','#6eeaff'],['#123d39','#23745d','#73ffd1'],['#29244f','#51417c','#c2a0ff'],['#4a2c24','#89502d','#ffc078']];
+const crystals=[[[-.48,-.1],[.48,-.22],[.02,.48]],[[-.42,.28],[.42,-.26],[.04,.48]],[[-.42,-.28],[.45,.18],[.02,.48]],[[-.48,-.12],[.44,-.2],[.05,.48]]];
+const runes=[[-.02,-.48],[.48,.38],[-.46,0],[0,-.48]];
+let s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0};
+try{s={...s,...JSON.parse(localStorage.getItem('rift_redesign_v13')||'{}')}}catch(e){}
+let tick=0,invuln=0;
+function save(){try{localStorage.setItem('rift_redesign_v13',JSON.stringify(s))}catch(e){}}
+function msg(t){document.getElementById('toast').textContent=t}
+function size(){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);g.setTransform(d,0,0,d,0,0);draw()}
+function island(){let w=c.clientWidth,h=c.clientHeight,cx=w/2,cy=h*.49,rx=Math.min(w*.40,205),ry=Math.min(h*.39,270);return {w,h,cx,cy,rx,ry}}
+function pos(a,b){let z=island();return{x:z.cx+a*z.rx,y:z.cy+b*z.ry}}
+function draw(){
+let z=island(),{w,h,cx,cy,rx,ry}=z,p=colors[s.realm];g.clearRect(0,0,w,h);
+for(let i=0;i<100;i++){let x=(i*97%997)/997*w,y=(i*173%991)/991*h;g.fillStyle='#c8edff30';g.beginPath();g.arc(x,y,i%3+.5,0,Math.PI*2);g.fill()}
+g.save();g.translate(cx,cy);g.rotate(-.12);g.beginPath();for(let i=0;i<9;i++){let a=-Math.PI/2+i*Math.PI*2/9,r=1+(i%3)*.035,x=Math.cos(a)*rx*r,y=Math.sin(a)*ry*r;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();
+let gr=g.createRadialGradient(0,-ry*.4,5,0,0,rx*1.5);gr.addColorStop(0,p[1]);gr.addColorStop(1,p[0]);g.fillStyle=gr;g.shadowColor=p[2];g.shadowBlur=27;g.fill();g.shadowBlur=0;g.strokeStyle=p[2]+'88';g.lineWidth=2.5;g.stroke();g.clip();
+for(let i=0;i<8;i++){g.strokeStyle='#ffffff0b';g.beginPath();g.moveTo(-rx+i*rx/3,-ry);g.lineTo(-rx+i*rx/2,ry);g.stroke()}
+for(let i=0;i<5;i++){let xx=-rx*.7+i*rx*.34;g.fillStyle='#ffffff08';g.beginPath();g.ellipse(xx,Math.sin(i*2)*ry*.55,rx*.11,ry*.035,-.2,0,Math.PI*2);g.fill()}
+g.restore();
+crystals[s.realm].forEach((v,i)=>{if(s.got[i])return;let q=pos(...v);g.save();g.translate(q.x,q.y);g.shadowColor=p[2];g.shadowBlur=22;g.fillStyle='#8defff';g.beginPath();g.moveTo(0,-21);g.lineTo(15,-5);g.lineTo(10,19);g.lineTo(-10,19);g.lineTo(-15,-5);g.closePath();g.fill();g.restore()});
+if(!s.rune){let q=pos(...runes[s.realm]);g.save();g.translate(q.x,q.y);g.rotate(Math.PI/4);g.strokeStyle='#ffe18b';g.lineWidth=3;g.shadowColor='#ffbd55';g.shadowBlur=20;g.strokeRect(-12,-12,24,24);g.restore()}
+let hx=.12+Math.sin(tick*.045)*.20,hy=-.12+Math.cos(tick*.035)*.12,hz=pos(hx,hy);
+g.save();g.translate(hz.x,hz.y);let hg=g.createRadialGradient(0,0,2,0,0,29);hg.addColorStop(0,'#fff3a0');hg.addColorStop(.38,'#ff9b48');hg.addColorStop(1,'#b52e50');g.fillStyle=hg;g.shadowColor='#ff784c';g.shadowBlur=25;g.beginPath();g.arc(0,0,24,0,Math.PI*2);g.fill();g.restore();
+let pl=pos(s.x,s.y);g.save();g.translate(pl.x,pl.y);if(invuln>0&&Math.floor(tick/4)%2===0)g.globalAlpha=.35;g.shadowColor='#65dfff';g.shadowBlur=22;g.fillStyle='#58b9ef';g.strokeStyle='#d7f7ff';g.lineWidth=2.5;g.beginPath();g.roundRect(-15,-19,30,38,13);g.fill();g.stroke();g.fillStyle='#ffe1b4';g.beginPath();g.ellipse(0,-18,9,5,0,0,Math.PI*2);g.fill();g.fillStyle='#08233c';g.beginPath();g.arc(-5,-7,2.4,0,Math.PI*2);g.arc(5,-7,2.4,0,Math.PI*2);g.fill();g.restore();
+document.getElementById('status').textContent=`EXPLORER · REALM ${s.realm+1} · ${s.got.filter(Boolean).length}/3 · ♥ ${s.lives}`;document.getElementById('realm').textContent=names[s.realm];document.getElementById('score').textContent='SCORE '+s.score;
+}
+function move(dx,dy){
+s.x=Math.max(-.68,Math.min(.68,s.x+dx*.105));s.y=Math.max(-.62,Math.min(.62,s.y+dy*.105));
+crystals[s.realm].forEach((v,i)=>{if(!s.got[i]&&Math.hypot(s.x-v[0],s.y-v[1])<.16){s.got[i]=true;s.score+=100;msg('Crystal collected! +100 points.')}});
+let r=runes[s.realm];if(!s.rune&&s.got.every(Boolean)&&Math.hypot(s.x-r[0],s.y-r[1])<.18){s.rune=true;s.score+=200;msg('Rift Rune awakened! Portal unlocked.')}
+let hx=.12+Math.sin(tick*.045)*.20,hy=-.12+Math.cos(tick*.035)*.12;
+if(invuln<=0&&Math.hypot(s.x-hx,s.y-hy)<.13){s.lives--;invuln=24;msg('The moving Rift Core hit you! One life lost.');if(s.lives<=0){s.lives=3;s.got=[false,false,false];s.rune=false;s.x=0;s.y=0;msg('Realm reset. Watch the Core movement!')}}
+save();draw();
+}
 function portal(){if(s.got.every(Boolean)&&s.rune){s.done=Math.max(s.done,s.realm+1);if(s.realm===3){msg('All four realms restored! The RIFT is stable.');s.realm=0}else{s.realm++;msg('Portal opened. Welcome to '+names[s.realm]+'.')}s.x=0;s.y=0;s.got=[false,false,false];s.rune=false;s.lives=3;save();draw()}else msg('Collect all 3 crystals and awaken the Rune first.')}
-document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>move(...b.dataset.move.split(',').map(Number)));document.getElementById('portal').onclick=portal;const overlay=document.getElementById('overlay');function hide(){overlay.style.display='none';draw()}document.getElementById('continue').onclick=hide;document.getElementById('menu').onclick=()=>overlay.style.display='flex';document.getElementById('new').onclick=()=>{if(confirm('Start a new journey and reset saved progress?')){s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0};save();hide();msg('A new journey begins.')}};document.getElementById('help').onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, avoid the glowing Rift Core, then touch the golden Rune. Check Portal to enter the next realm.');let keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};addEventListener('keydown',e=>{if(keys[e.key]&&overlay.style.display==='none'){e.preventDefault();move(...keys[e.key])}});addEventListener('resize',size);size();draw()})();
-</script></body></html>
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>move(...b.dataset.move.split(',').map(Number)));
+document.getElementById('portal').onclick=portal;
+const overlay=document.getElementById('overlay');function hide(){overlay.style.display='none';draw()}
+document.getElementById('continue').onclick=hide;document.getElementById('menu').onclick=()=>overlay.style.display='flex';
+document.getElementById('new').onclick=()=>{if(confirm('Start a new journey and reset saved progress?')){s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0};save();hide();msg('A new journey begins.')}};
+document.getElementById('help').onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, avoid the moving Rift Core, then touch the golden Rune. Check Portal to enter the next realm.');
+let keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+addEventListener('keydown',e=>{if(keys[e.key]&&overlay.style.display==='none'){e.preventDefault();move(...keys[e.key])}});
+function animate(){tick++;if(invuln>0)invuln--;draw();requestAnimationFrame(animate)}
+addEventListener('resize',size);size();animate();
+})();
+</script>
+</body></html>
