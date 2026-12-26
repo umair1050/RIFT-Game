@@ -26,7 +26,7 @@ canvas{width:100%;height:100%;display:block}
 <body>
 <div id="app">
 <header><div class="logo">RIFT</div><div class="pill" id="status">EXPLORER · REALM 1 · 0/3 · ♥ 3</div><button id="menu">MENU</button></header>
-<div id="stage"><canvas id="game"></canvas><div id="hud"><div class="pill" id="realm">BLUE HOLLOW</div><div class="pill" id="score">SCORE 0</div></div><div id="toast">Explore the island. Find crystals and awaken the Rift Rune.</div></div>
+<div id="stage"><canvas id="game"></canvas><div id="hud"><div class="pill" id="realm">BLUE HOLLOW</div><div class="pill" id="score">SCORE 0</div><div class="pill" id="bossbar" style="display:none">RIFT TITAN ♥♥♥♥♥</div></div><div id="toast">Explore the island. Find crystals and awaken the Rift Rune.</div></div>
 <div id="bottom"><div class="pad"><button class="up" data-move="0,-1">↑</button><button class="left" data-move="-1,0">←</button><button class="down" data-move="0,1">↓</button><button class="right" data-move="1,0">→</button></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><button id="combat">ATTACK</button><button id="pulse">RIFT PULSE</button><button class="primary" id="portal">CHECK PORTAL</button></div></div>
 </div>
 <div id="overlay"><div class="modal"><h1>RIFT</h1><h2>THE LOST REALMS</h2><p>A mysterious energy has fractured the islands. Explore four realms, collect ancient crystals, find the Shield Orb, avoid the moving Rift Core and Void Wisp, then awaken each portal.</p><div class="actions"><button class="primary" id="continue">CONTINUE JOURNEY</button><button id="new">NEW JOURNEY</button><button id="help">HOW TO PLAY</button></div><p class="small">Progress saves on this device and browser.</p></div></div>
@@ -37,8 +37,8 @@ const names=['BLUE HOLLOW','EMERALD WILD','SHADOW VEIL','EMBER CROWN'];
 const colors=[['#153b62','#245f85','#6eeaff'],['#123d39','#23745d','#73ffd1'],['#29244f','#51417c','#c2a0ff'],['#4a2c24','#89502d','#ffc078']];
 const crystals=[[[-.48,-.1],[.48,-.22],[.02,.48]],[[-.42,.28],[.42,-.26],[.04,.48]],[[-.42,-.28],[.45,.18],[.02,.48]],[[-.48,-.12],[.44,-.2],[.05,.48]]];
 const runes=[[-.02,-.48],[.48,.38],[-.46,0],[0,-.48]];
-let s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2};
-try{s={...s,...JSON.parse(localStorage.getItem('rift_redesign_v13')||'{}')}}catch(e){};s.shieldGot=!!s.shieldGot;s.shield=!!s.shield;s.wispDefeated=!!s.wispDefeated;s.pulseCharges=Number.isFinite(s.pulseCharges)?Math.max(0,Math.min(2,s.pulseCharges)):2;
+let s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2,bossHP:5,bossDefeated:false};
+try{s={...s,...JSON.parse(localStorage.getItem('rift_redesign_v13')||'{}')}}catch(e){};s.shieldGot=!!s.shieldGot;s.shield=!!s.shield;s.wispDefeated=!!s.wispDefeated;s.pulseCharges=Number.isFinite(s.pulseCharges)?Math.max(0,Math.min(2,s.pulseCharges)):2;s.bossHP=Number.isFinite(s.bossHP)?Math.max(0,Math.min(5,s.bossHP)):5;s.bossDefeated=!!s.bossDefeated;
 let tick=0,invuln=0,bursts=[];
 function save(){try{localStorage.setItem('rift_redesign_v13',JSON.stringify(s))}catch(e){}}
 function msg(t){document.getElementById('toast').textContent=t}
@@ -64,10 +64,22 @@ if(!s.wispDefeated){g.save();g.translate(wz.x,wz.y);g.shadowColor='#bd8cff';g.sh
 g.fillStyle='#9b68ff';g.strokeStyle='#eadcff';g.lineWidth=2;
 g.beginPath();g.arc(0,0,13+Math.sin(tick*.12)*2,0,Math.PI*2);g.fill();g.stroke();
 g.fillStyle='#fff';g.beginPath();g.arc(-4,-2,2,0,Math.PI*2);g.arc(4,-2,2,0,Math.PI*2);g.fill();g.restore();}
+// Final realm boss: the Rift Titan.
+if(s.realm===3&&!s.bossDefeated){
+let bx=.02+Math.sin(tick*.018)*.10,by=-.34+Math.cos(tick*.024)*.045,bz=pos(bx,by);
+g.save();g.translate(bz.x,bz.y);g.shadowColor='#ff6b5f';g.shadowBlur=30;
+g.fillStyle='#6e273e';g.strokeStyle='#ffc078';g.lineWidth=3;
+g.beginPath();g.arc(0,0,29+Math.sin(tick*.09)*2,0,Math.PI*2);g.fill();g.stroke();
+g.fillStyle='#ffbd72';g.beginPath();g.arc(-9,-5,5,0,Math.PI*2);g.arc(9,-5,5,0,Math.PI*2);g.fill();
+g.strokeStyle='#ffd5a1';g.lineWidth=4;g.beginPath();g.moveTo(-17,-23);g.lineTo(-25,-36);g.moveTo(17,-23);g.lineTo(25,-36);g.stroke();
+g.restore();
+g.fillStyle='#321321';g.fillRect(cx-48,cy-ry*.60,96,8);g.fillStyle='#ff786c';g.fillRect(cx-48,cy-ry*.60,96*(s.bossHP/5),8);
+g.strokeStyle='#ffd0a5';g.strokeRect(cx-48,cy-ry*.60,96,8);
+}
 // Crystal pickup particles.
 bursts=bursts.filter(b=>b.life>0);bursts.forEach(b=>{b.life--;g.globalAlpha=b.life/22;g.fillStyle='#a8f7ff';g.beginPath();g.arc(b.x+b.dx*(22-b.life),b.y+b.dy*(22-b.life),2.5,0,Math.PI*2);g.fill()});g.globalAlpha=1;
 let pl=pos(s.x,s.y);if(s.shield){g.save();g.translate(pl.x,pl.y);g.strokeStyle='#72eaff';g.lineWidth=3;g.shadowColor='#72eaff';g.shadowBlur=20;g.beginPath();g.arc(0,0,27+Math.sin(tick*.15)*2,0,Math.PI*2);g.stroke();g.restore()}g.save();g.translate(pl.x,pl.y);if(invuln>0&&Math.floor(tick/4)%2===0)g.globalAlpha=.35;g.shadowColor='#65dfff';g.shadowBlur=22;g.fillStyle='#58b9ef';g.strokeStyle='#d7f7ff';g.lineWidth=2.5;g.beginPath();g.roundRect(-15,-19,30,38,13);g.fill();g.stroke();g.fillStyle='#ffe1b4';g.beginPath();g.ellipse(0,-18,9,5,0,0,Math.PI*2);g.fill();g.fillStyle='#08233c';g.beginPath();g.arc(-5,-7,2.4,0,Math.PI*2);g.arc(5,-7,2.4,0,Math.PI*2);g.fill();g.restore();
-document.getElementById('status').textContent=`EXPLORER · REALM ${s.realm+1} · ${s.got.filter(Boolean).length}/3 · ♥ ${s.lives}`;document.getElementById('realm').textContent=names[s.realm];document.getElementById('score').textContent='SCORE '+s.score;
+document.getElementById('status').textContent=`EXPLORER · REALM ${s.realm+1} · ${s.got.filter(Boolean).length}/3 · ♥ ${s.lives}`;document.getElementById('realm').textContent=names[s.realm];document.getElementById('score').textContent='SCORE '+s.score;let bb=document.getElementById('bossbar');bb.style.display=s.realm===3&&!s.bossDefeated?'block':'none';bb.textContent='RIFT TITAN · '+s.bossHP+'/5';
 }
 function move(dx,dy){
 s.x=Math.max(-.68,Math.min(.68,s.x+dx*.105));s.y=Math.max(-.62,Math.min(.62,s.y+dy*.105));
@@ -79,7 +91,17 @@ let wx=-.34+Math.sin(tick*.027)*.38,wy=.34+Math.cos(tick*.031)*.16;
 if(invuln<=0&&(Math.hypot(s.x-hx,s.y-hy)<.13||(!s.wispDefeated&&Math.hypot(s.x-wx,s.y-wy)<.12))){if(s.shield){s.shield=false;invuln=24;msg('Shield absorbed the hit! You are safe.')}else{s.lives--;invuln=30;msg('A Rift hazard hit you! One life lost.');if(s.lives<=0){s.lives=3;s.got=[false,false,false];s.rune=false;s.shieldGot=false;s.shield=false;s.x=0;s.y=0;msg('Realm reset. Avoid both the Core and Void Wisp!')}}}
 save();draw();
 }
+function bossHit(range,damage){
+if(s.realm!==3||s.bossDefeated)return false;
+let bx=.02+Math.sin(tick*.018)*.10,by=-.34+Math.cos(tick*.024)*.045;
+if(Math.hypot(s.x-bx,s.y-by)>range)return false;
+s.bossHP=Math.max(0,s.bossHP-damage);
+if(s.bossHP===0){s.bossDefeated=true;s.score+=700;msg('RIFT TITAN defeated! +700 victory points. The final Rune is yours.')}
+else msg('RIFT TITAN hit! Boss health: '+s.bossHP+'/5');
+save();draw();return true;
+}
 function attack(){
+if(bossHit(.34,1))return;
 if(s.wispDefeated){msg('The Void Wisp is already defeated in this realm.');return}
 let wx=-.34+Math.sin(tick*.027)*.38,wy=.34+Math.cos(tick*.031)*.16;
 if(Math.hypot(s.x-wx,s.y-wy)<.30){s.wispDefeated=true;s.score+=250;msg('Void Wisp defeated! +250 bonus points.');save();draw()}
@@ -88,6 +110,7 @@ else msg('Move closer to the purple Void Wisp, then attack.');
 function pulse(){
 if(s.pulseCharges<=0){msg('No Rift Pulse charges left in this realm.');return}
 s.pulseCharges--;
+if(bossHit(.68,1)){return}
 const z=island(),wx=Math.sin(tick*.045)*.38,wy=Math.cos(tick*.035)*.30;
 if(!s.wispDefeated&&Math.hypot(s.x-wx,s.y-wy)<.62){
 s.wispDefeated=true;s.score+=150;msg('RIFT PULSE hit the Void Wisp! +150 points.');
@@ -96,13 +119,13 @@ invuln=Math.max(invuln,18);msg('RIFT PULSE released! Nearby hazards are pushed b
 }
 save();draw();
 }
-function portal(){if(s.got.every(Boolean)&&s.rune){s.done=Math.max(s.done,s.realm+1);if(s.realm===3){msg('All four realms restored! The RIFT is stable.');s.realm=0}else{s.realm++;msg('Portal opened. Welcome to '+names[s.realm]+'.')}s.x=0;s.y=0;s.got=[false,false,false];s.rune=false;s.shieldGot=false;s.shield=false;s.wispDefeated=false;s.lives=3;save();draw()}else msg('Collect all 3 crystals and awaken the Rune first.')}
+function portal(){if(s.realm===3&&!s.bossDefeated){msg('Defeat the RIFT TITAN before opening the final portal.');return}if(s.got.every(Boolean)&&s.rune){s.done=Math.max(s.done,s.realm+1);if(s.realm===3){msg('All four realms restored! The RIFT is stable.');s.realm=0}else{s.realm++;msg('Portal opened. Welcome to '+names[s.realm]+'.')}s.x=0;s.y=0;s.got=[false,false,false];s.rune=false;s.shieldGot=false;s.shield=false;s.wispDefeated=false;s.pulseCharges=2;s.bossHP=5;s.bossDefeated=false;s.lives=3;save();draw()}else msg('Collect all 3 crystals and awaken the Rune first.')}
 document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>move(...b.dataset.move.split(',').map(Number)));
 document.getElementById('portal').onclick=portal;document.getElementById('combat').onclick=attack;document.getElementById('pulse').onclick=pulse;
 const overlay=document.getElementById('overlay');function hide(){overlay.style.display='none';draw()}
 document.getElementById('continue').onclick=hide;document.getElementById('menu').onclick=()=>overlay.style.display='flex';
-document.getElementById('new').onclick=()=>{if(confirm('Start a new journey and reset saved progress?')){s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2};save();hide();msg('A new journey begins.')}};
-document.getElementById('help').onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, collect the blue Shield Orb to block one hit, avoid the moving Rift Core, move close to the purple Void Wisp and tap ATTACK to defeat it, then touch the golden Rune. Check Portal to enter the next realm.');
+document.getElementById('new').onclick=()=>{if(confirm('Start a new journey and reset saved progress?')){s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2,bossHP:5,bossDefeated:false};save();hide();msg('A new journey begins.')}};
+document.getElementById('help').onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, collect the blue Shield Orb to block one hit, avoid the moving Rift Core, move close to the purple Void Wisp and tap ATTACK to defeat it. In the final realm, defeat the RIFT TITAN with ATTACK or RIFT PULSE, then touch the golden Rune. Check Portal to enter the next realm.');
 let keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{if(keys[e.key]&&overlay.style.display==='none'){e.preventDefault();move(...keys[e.key])}});
 function animate(){tick++;if(invuln>0)invuln--;draw();requestAnimationFrame(animate)}
