@@ -120,17 +120,38 @@ invuln=Math.max(invuln,18);msg('RIFT PULSE released! Nearby hazards are pushed b
 save();draw();
 }
 const overlay=document.getElementById('overlay');
+function showMainMenu(){
+ overlay.style.display='flex';
+ overlay.innerHTML=`<div class="modal">
+ <h1>RIFT</h1><h2>THE LOST REALMS</h2>
+ <p>${s.done>=4?'The four realms have been restored. Your victory is محفوظ on this device.':'Your journey is waiting, Explorer.'}</p>
+ <div class="pill" style="margin:14px auto;max-width:280px">REALMS RESTORED · ${Math.min(4,s.done)} / 4</div>
+ <div class="actions">
+ <button class="primary" id="resumeMenu">${s.done>=4?'RETURN TO VICTORY':'CONTINUE JOURNEY'}</button>
+ <button id="recordMenu" ${s.done>=4?'':'disabled'}>VIEW VICTORY RECORD</button>
+ <button id="newMenu">NEW JOURNEY</button>
+ <button id="helpMenu">HOW TO PLAY</button>
+ </div><p class="small">Progress saves on this device and browser.</p></div>`;
+ document.getElementById('resumeMenu').onclick=()=>{if(s.done>=4)showEnding();else hide()};
+ document.getElementById('recordMenu').onclick=()=>{if(s.done>=4)showEnding()};
+ document.getElementById('newMenu').onclick=()=>{if(confirm('Start a new journey and reset saved progress?')){resetJourney();hide();msg('A new journey begins.')}};
+ document.getElementById('helpMenu').onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, collect the blue Shield Orb to block one hit, avoid the moving Rift Core, move close to the purple Void Wisp and tap ATTACK to defeat it. In the final realm, defeat the RIFT TITAN with ATTACK or RIFT PULSE, then touch the golden Rune. Check Portal to enter the next realm.');
+}
+function resetJourney(){
+ s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2,bossHP:5,bossDefeated:false};
+ save();
+}
 function showEnding(){
-overlay.style.display='flex';
-overlay.innerHTML=`<div class="modal">
-<h1>RIFT RESTORED</h1><h2>YOU SAVED THE LOST REALMS</h2>
-<p>The four realms are whole again. The Rift Titan has fallen, the ancient runes are awake, and the islands can finally rest.</p>
-<div class="pill" style="margin:14px auto;max-width:260px">FINAL SCORE · ${s.score.toLocaleString()}</div>
-<p>REALMS RESTORED · ${Math.max(4,s.done)} / 4<br>CRYSTALS COLLECTED · ${Math.max(12,s.done*3)} / 12</p>
-<div class="actions"><button class="primary" id="again">PLAY AGAIN</button><button id="closeEnd">RETURN TO FINAL REALM</button></div>
-<p class="small">Your victory is saved on this device.</p></div>`;
-document.getElementById('again').onclick=()=>{s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2,bossHP:5,bossDefeated:false};save();overlay.innerHTML=originalOverlay;bindOverlay();overlay.style.display='none';msg('A new journey begins. Good luck, Explorer!');draw()};
-document.getElementById('closeEnd').onclick=()=>{overlay.style.display='none';draw()};
+ overlay.style.display='flex';
+ overlay.innerHTML=`<div class="modal">
+ <h1>RIFT RESTORED</h1><h2>YOU SAVED THE LOST REALMS</h2>
+ <p>The four realms are whole again. The Rift Titan has fallen, the ancient runes are awake, and the islands can finally rest.</p>
+ <div class="pill" style="margin:14px auto;max-width:260px">FINAL SCORE · ${s.score.toLocaleString()}</div>
+ <p>REALMS RESTORED · ${Math.max(4,s.done)} / 4<br>CRYSTALS COLLECTED · 12 / 12</p>
+ <div class="actions"><button class="primary" id="again">PLAY AGAIN</button><button id="mainEnd">MAIN MENU</button></div>
+ <p class="small">Your victory is saved on this device.</p></div>`;
+ document.getElementById('again').onclick=()=>{resetJourney();overlay.innerHTML=originalOverlay;bindOverlay();hide();msg('A new journey begins. Good luck, Explorer!')};
+ document.getElementById('mainEnd').onclick=showMainMenu;
 }
 const originalOverlay=overlay.innerHTML;
 function bindOverlay(){
@@ -143,7 +164,7 @@ function portal(){if(s.realm===3&&!s.bossDefeated){msg('Defeat the RIFT TITAN be
 document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>move(...b.dataset.move.split(',').map(Number)));
 document.getElementById('portal').onclick=portal;document.getElementById('combat').onclick=attack;document.getElementById('pulse').onclick=pulse;
 function hide(){overlay.style.display='none';draw()}
-document.getElementById('menu').onclick=()=>overlay.style.display='flex';
+document.getElementById('menu').onclick=()=>{if(s.done>=4)showMainMenu();else overlay.style.display='flex'};
 bindOverlay();
 if(s.done>=4)showEnding();
 let keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
