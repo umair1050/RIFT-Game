@@ -119,13 +119,33 @@ invuln=Math.max(invuln,18);msg('RIFT PULSE released! Nearby hazards are pushed b
 }
 save();draw();
 }
-function portal(){if(s.realm===3&&!s.bossDefeated){msg('Defeat the RIFT TITAN before opening the final portal.');return}if(s.got.every(Boolean)&&s.rune){s.done=Math.max(s.done,s.realm+1);if(s.realm===3){msg('All four realms restored! The RIFT is stable.');s.realm=0}else{s.realm++;msg('Portal opened. Welcome to '+names[s.realm]+'.')}s.x=0;s.y=0;s.got=[false,false,false];s.rune=false;s.shieldGot=false;s.shield=false;s.wispDefeated=false;s.pulseCharges=2;s.bossHP=5;s.bossDefeated=false;s.lives=3;save();draw()}else msg('Collect all 3 crystals and awaken the Rune first.')}
+const overlay=document.getElementById('overlay');
+function showEnding(){
+overlay.style.display='flex';
+overlay.innerHTML=`<div class="modal">
+<h1>RIFT RESTORED</h1><h2>YOU SAVED THE LOST REALMS</h2>
+<p>The four realms are whole again. The Rift Titan has fallen, the ancient runes are awake, and the islands can finally rest.</p>
+<div class="pill" style="margin:14px auto;max-width:260px">FINAL SCORE · ${s.score.toLocaleString()}</div>
+<p>REALMS RESTORED · ${Math.max(4,s.done)} / 4<br>CRYSTALS COLLECTED · ${Math.max(12,s.done*3)} / 12</p>
+<div class="actions"><button class="primary" id="again">PLAY AGAIN</button><button id="closeEnd">VIEW VICTORY</button></div>
+<p class="small">Your victory is saved on this device.</p></div>`;
+document.getElementById('again').onclick=()=>{s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2,bossHP:5,bossDefeated:false};save();overlay.innerHTML=originalOverlay;bindOverlay();overlay.style.display='none';msg('A new journey begins. Good luck, Explorer!');draw()};
+document.getElementById('closeEnd').onclick=()=>{overlay.style.display='none';draw()};
+}
+const originalOverlay=overlay.innerHTML;
+function bindOverlay(){
+const cont=document.getElementById('continue'),fresh=document.getElementById('new'),help=document.getElementById('help');
+if(cont)cont.onclick=hide;
+if(fresh)fresh.onclick=()=>{if(confirm('Start a new journey and reset saved progress?')){s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2,bossHP:5,bossDefeated:false};save();hide();msg('A new journey begins.')}};
+if(help)help.onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, collect the blue Shield Orb to block one hit, avoid the moving Rift Core, move close to the purple Void Wisp and tap ATTACK to defeat it. In the final realm, defeat the RIFT TITAN with ATTACK or RIFT PULSE, then touch the golden Rune. Check Portal to enter the next realm.');
+}
+function portal(){if(s.realm===3&&!s.bossDefeated){msg('Defeat the RIFT TITAN before opening the final portal.');return}if(s.got.every(Boolean)&&s.rune){s.done=Math.max(s.done,s.realm+1);if(s.realm===3){save();msg('All four realms restored! The RIFT is stable.');showEnding();return}else{s.realm++;msg('Portal opened. Welcome to '+names[s.realm]+'.')}s.x=0;s.y=0;s.got=[false,false,false];s.rune=false;s.shieldGot=false;s.shield=false;s.wispDefeated=false;s.pulseCharges=2;s.bossHP=5;s.bossDefeated=false;s.lives=3;save();draw()}else msg('Collect all 3 crystals and awaken the Rune first.')}
 document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>move(...b.dataset.move.split(',').map(Number)));
 document.getElementById('portal').onclick=portal;document.getElementById('combat').onclick=attack;document.getElementById('pulse').onclick=pulse;
-const overlay=document.getElementById('overlay');function hide(){overlay.style.display='none';draw()}
-document.getElementById('continue').onclick=hide;document.getElementById('menu').onclick=()=>overlay.style.display='flex';
-document.getElementById('new').onclick=()=>{if(confirm('Start a new journey and reset saved progress?')){s={realm:0,x:0,y:0,got:[false,false,false],lives:3,score:0,rune:false,done:0,shieldGot:false,shield:false,wispDefeated:false,pulseCharges:2,bossHP:5,bossDefeated:false};save();hide();msg('A new journey begins.')}};
-document.getElementById('help').onclick=()=>alert('Use the arrows to explore. Collect 3 crystals, collect the blue Shield Orb to block one hit, avoid the moving Rift Core, move close to the purple Void Wisp and tap ATTACK to defeat it. In the final realm, defeat the RIFT TITAN with ATTACK or RIFT PULSE, then touch the golden Rune. Check Portal to enter the next realm.');
+function hide(){overlay.style.display='none';draw()}
+document.getElementById('menu').onclick=()=>overlay.style.display='flex';
+bindOverlay();
+if(s.done>=4)showEnding();
 let keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{if(keys[e.key]&&overlay.style.display==='none'){e.preventDefault();move(...keys[e.key])}});
 function animate(){tick++;if(invuln>0)invuln--;draw();requestAnimationFrame(animate)}
